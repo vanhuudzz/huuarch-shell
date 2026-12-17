@@ -57,6 +57,24 @@ StyledRect {
 
         spacing: 0
 
+        Item {
+            property string name: "hotkeys"
+
+            Layout.bottomMargin: Math.round(root.spacing / 2)
+            Layout.alignment: Qt.AlignHCenter
+            implicitWidth: hotkeysIcon.implicitWidth
+            implicitHeight: hotkeysIcon.implicitHeight
+
+            MaterialIcon {
+                id: hotkeysIcon
+
+                text: "keyboard"
+                color: root.colour
+                fontStyle: Tokens.font.icon.medium
+                fill: 1
+            }
+        }
+
         Repeater {
             model: ScriptModel {
                 id: model
@@ -141,6 +159,39 @@ StyledRect {
                             colour: root.colour
                         }
                     }
+                }
+            }
+        }
+
+        Item {
+            property string name: "ime"
+
+            Layout.topMargin: Math.round(root.spacing / 2)
+            Layout.alignment: Qt.AlignHCenter
+            implicitWidth: imePill.implicitWidth
+            implicitHeight: imePill.implicitHeight
+
+            StyledRect {
+                id: imePill
+
+                radius: Tokens.rounding.small
+                color: Ime.isVi ? Colours.palette.m3primary : "transparent"
+                implicitWidth: imeText.implicitWidth + (Ime.isVi ? Tokens.padding.small : 2)
+                implicitHeight: imeText.implicitHeight + (Ime.isVi ? 4 : 0)
+
+                StateLayer {
+                    color: Ime.isVi ? Colours.palette.m3onPrimary : root.colour
+                    onClicked: Ime.toggle()
+                }
+
+                StyledText {
+                    id: imeText
+
+                    anchors.centerIn: parent
+                    animate: true
+                    text: Ime.shortLabel
+                    color: Ime.isVi ? Colours.palette.m3onPrimary : root.colour
+                    font: Tokens.font.mono.builders.small.weight(Font.Bold).build()
                 }
             }
         }

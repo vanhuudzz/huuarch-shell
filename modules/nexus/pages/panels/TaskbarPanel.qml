@@ -1,12 +1,23 @@
 pragma ComponentBehavior: Bound
 
+import QtQuick
 import QtQuick.Layouts
 import Caelestia.Config
 import Caelestia.I18n
+import qs.components
+import qs.components.controls
+import qs.services
 import qs.modules.nexus.common
 
 PageBase {
     id: root
+
+    readonly property var barPositions: [
+        { id: "left", label: Tr.tr("Left"), icon: "arrow_back" },
+        { id: "right", label: Tr.tr("Right"), icon: "arrow_forward" },
+        { id: "top", label: Tr.tr("Top"), icon: "arrow_upward" },
+        { id: "bottom", label: Tr.tr("Bottom"), icon: "arrow_downward" }
+    ]
 
     title: Tr.tr("Taskbar")
     isSubPage: true
@@ -17,9 +28,65 @@ PageBase {
         width: root.cappedWidth
         spacing: Tokens.spacing.extraSmall / 2
 
-        // Behaviour
+        // Position
         SectionHeader {
             first: true
+            text: Tr.tr("Position")
+        }
+
+        ConnectedRect {
+            Layout.fillWidth: true
+            first: true
+            last: true
+            implicitHeight: posCol.implicitHeight + Tokens.padding.medium * 2
+
+            ColumnLayout {
+                id: posCol
+
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.verticalCenter: parent.verticalCenter
+                anchors.margins: Tokens.padding.largeIncreased
+                spacing: Tokens.spacing.small
+
+                StyledText {
+                    Layout.fillWidth: true
+                    text: Tr.tr("Screen edge")
+                    font: Tokens.font.body.small
+                }
+
+                StyledText {
+                    Layout.fillWidth: true
+                    text: Tr.tr("Choose which edge of the screen the bar attaches to")
+                    color: Colours.palette.m3outline
+                    font: Tokens.font.label.small
+                }
+
+                Flow {
+                    Layout.fillWidth: true
+                    Layout.topMargin: Tokens.spacing.extraSmall
+                    spacing: Tokens.spacing.small
+
+                    Repeater {
+                        model: root.barPositions
+
+                        delegate: IconTextButton {
+                            required property var modelData
+
+                            type: TextButton.Tonal
+                            icon: modelData.icon
+                            text: modelData.label
+                            checked: BarPosition.position === modelData.id
+                            internalChecked: checked
+                            onClicked: BarPosition.setPosition(modelData.id)
+                        }
+                    }
+                }
+            }
+        }
+
+        // Behaviour
+        SectionHeader {
             text: Tr.tr("Behaviour")
         }
 

@@ -92,11 +92,16 @@ QtObject {
                 }
             }
         },
+        Component {
+            // Display
+            StackPage {
+                Component {
+                    DisplayPage {}
+                }
+            }
+        },
 
         // System
-        Component {
-            PlaceholderComp {}
-        },
         Component {
             PlaceholderComp {}
         },

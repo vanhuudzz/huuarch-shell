@@ -54,7 +54,7 @@ StyledRect {
 
             MonoText {
                 Layout.fillWidth: true
-                text: "caelestiafetch.sh"
+                text: "huuarchfetch.sh"
                 elide: Text.ElideRight
             }
 

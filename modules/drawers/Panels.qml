@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell
 import Caelestia.Config
 import qs.components
+import qs.services
 import qs.modules.bar as Bar
 import qs.modules.dashboard as Dashboard
 import qs.modules.launcher as Launcher
@@ -35,8 +36,10 @@ Item {
     readonly property alias sidebar: sidebar
 
     anchors.fill: parent
-    anchors.margins: borderThickness
-    anchors.leftMargin: bar.implicitWidth
+    anchors.leftMargin: BarPosition.isLeft ? bar.barThickness : borderThickness
+    anchors.rightMargin: BarPosition.isRight ? bar.barThickness : borderThickness
+    anchors.topMargin: BarPosition.isTop ? bar.barThickness : borderThickness
+    anchors.bottomMargin: BarPosition.isBottom ? bar.barThickness : borderThickness
 
     Item {
         id: osdWrapper

@@ -108,6 +108,20 @@ Item {
         }
 
         Popout {
+            name: "ime"
+            sourceComponent: ImePopout {
+                popouts: root.popouts
+            }
+        }
+
+        Popout {
+            name: "hotkeys"
+            sourceComponent: HotkeysPopout {
+                popouts: root.popouts
+            }
+        }
+
+        Popout {
             name: "audio"
             sourceComponent: AudioPopout {
                 popouts: root.popouts

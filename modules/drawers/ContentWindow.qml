@@ -33,6 +33,10 @@ StyledWindow {
     readonly property real roundingScale: (RuntimeState.gameMode && GlobalConfig.utilities.gameMode.options["decoration:rounding"] === 0 ? 0 : 1) * (1 - fsTransitionProg)
     readonly property real shadowOpacity: 0.7 * (1 - fsTransitionProg)
     readonly property real borderLayoutThickness: hasFullscreen ? 0 : contentItem.Config.border.thickness
+    readonly property real leftEdge: BarPosition.isLeft ? bar.barThickness : root.borderThickness
+    readonly property real rightEdge: BarPosition.isRight ? bar.barThickness : root.borderThickness
+    readonly property real topEdge: BarPosition.isTop ? bar.barThickness : root.borderThickness
+    readonly property real bottomEdge: BarPosition.isBottom ? bar.barThickness : root.borderThickness
 
     property color surfaceColour: Colours.tPalette.m3surface
 
@@ -80,15 +84,15 @@ StyledWindow {
     Region {
         id: emptyRegion
 
-        x: panels.notifications.x + bar.implicitWidth
-        y: panels.notifications.y + root.borderThickness
+        x: panels.notifications.x + root.leftEdge
+        y: panels.notifications.y + root.topEdge
         width: panels.notifications.width
         height: panels.notifications.height
 
         Region {
             x: root.width - width
-            y: panels.osdWrapper.y + root.borderThickness
-            width: panels.osdWrapper.width * (1 - panels.osd.offsetScale) + root.borderThickness
+            y: panels.osdWrapper.y + root.topEdge
+            width: panels.osdWrapper.width * (1 - panels.osd.offsetScale) + root.rightEdge
             height: panels.osd.height
         }
     }
@@ -160,10 +164,10 @@ StyledWindow {
             anchors.margins: -50 // Make border thicker to smooth out bulge from closed drawers
             group: blobGroup
             radius: Config.border.rounding * root.roundingScale
-            borderLeft: bar.implicitWidth - anchors.margins - root.sdfBorderOffset
-            borderRight: root.borderThickness - anchors.margins - root.sdfBorderOffset
-            borderTop: root.borderThickness - anchors.margins - root.sdfBorderOffset
-            borderBottom: root.borderThickness - anchors.margins - root.sdfBorderOffset
+            borderLeft: root.leftEdge - anchors.margins - root.sdfBorderOffset
+            borderRight: root.rightEdge - anchors.margins - root.sdfBorderOffset
+            borderTop: root.topEdge - anchors.margins - root.sdfBorderOffset
+            borderBottom: root.bottomEdge - anchors.margins - root.sdfBorderOffset
         }
 
         PanelBg {
@@ -185,7 +189,7 @@ StyledWindow {
 
             panel: panels.sessionWrapper
             deformAmount: 0.2
-            x: panels.sessionWrapper.x + panels.session.x + bar.implicitWidth
+            x: panels.sessionWrapper.x + panels.session.x + root.leftEdge
             implicitWidth: panels.session.width
         }
 
@@ -204,7 +208,7 @@ StyledWindow {
 
             panel: panels.osdWrapper
             deformAmount: 0.25
-            x: panels.osdWrapper.x + panels.osd.x + bar.implicitWidth
+            x: panels.osdWrapper.x + panels.osd.x + root.leftEdge
             implicitWidth: panels.osd.width
         }
 
@@ -231,8 +235,14 @@ StyledWindow {
 
             panel: panels.popoutsWrapper
             deformAmount: panels.popouts.isDetached ? 0.05 : panels.popouts.hasCurrent ? 0.15 : 0.1
-            x: panels.popoutsWrapper.x + panels.popouts.x + bar.implicitWidth - panels.popouts.width * extraWidth
-            implicitWidth: panels.popouts.width * (1 + extraWidth)
+            x: BarPosition.isLeft
+                ? panels.popoutsWrapper.x + panels.popouts.x + root.leftEdge - panels.popouts.width * extraWidth
+                : panels.popoutsWrapper.x + panels.popouts.x + root.leftEdge
+            y: BarPosition.isTop
+                ? panels.popoutsWrapper.y + panels.popouts.y + root.topEdge - panels.popouts.height * extraWidth
+                : panels.popoutsWrapper.y + panels.popouts.y + root.topEdge
+            implicitWidth: BarPosition.isVertical ? panels.popouts.width * (1 + extraWidth) : panels.popouts.width
+            implicitHeight: BarPosition.isHorizontal ? panels.popouts.height * (1 + extraWidth) : panels.popouts.height
 
             Behavior on extraWidth {
                 Anim {}
@@ -288,11 +298,20 @@ StyledWindow {
             }
         }
 
+        Connections {
+            target: BarPosition
+            function onPositionChanged(): void {
+                panels.popouts.close();
+            }
+        }
+
         BarWrapper {
             id: bar
 
-            anchors.top: parent.top
-            anchors.bottom: parent.bottom
+            anchors.left: (BarPosition.isLeft || BarPosition.isHorizontal) ? parent.left : undefined
+            anchors.right: (BarPosition.isRight || BarPosition.isHorizontal) ? parent.right : undefined
+            anchors.top: (BarPosition.isTop || BarPosition.isVertical) ? parent.top : undefined
+            anchors.bottom: (BarPosition.isBottom || BarPosition.isVertical) ? parent.bottom : undefined
 
             screen: root.screen
             screenState: root.screenState
@@ -341,8 +360,8 @@ StyledWindow {
         property real deformAmount: 0.15
 
         group: blobGroup
-        x: panel.x + bar.implicitWidth
-        y: panel.y + root.borderThickness
+        x: panel.x + root.leftEdge
+        y: panel.y + root.topEdge
         implicitWidth: panel.width
         implicitHeight: panel.height
         radius: Tokens.rounding.extraLarge
