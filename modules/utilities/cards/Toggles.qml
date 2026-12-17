@@ -117,7 +117,9 @@ StyledRect {
                         isToggle: false
                         onClicked: {
                             root.screenState.utilities = false;
-                            WindowFactory.create();
+                            WindowFactory.create(null, {
+                                targetScreen: root.screenState.modelData
+                            });
                         }
                     }
                 }

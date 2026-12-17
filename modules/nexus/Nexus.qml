@@ -20,8 +20,8 @@ Item {
 
     signal close
 
-    implicitWidth: Math.round(implicitHeight * Tokens.sizes.nexus.ratio)
-    implicitHeight: Math.round(nState.screen.height * Tokens.sizes.nexus.heightMult)
+    implicitHeight: Math.min(Math.round(nState.screen.height * Tokens.sizes.nexus.heightMult), Math.round(nState.screen.height * 0.8))
+    implicitWidth: Math.min(Math.round(implicitHeight * Tokens.sizes.nexus.ratio), Math.round(nState.screen.width * 0.8))
 
     Behavior on blobColour {
         CAnim {}
@@ -76,7 +76,9 @@ Item {
         stateLayer.opacity: 0
         onClicked: {
             if (!nState.isWindow)
-                WindowFactory.create();
+                WindowFactory.create(null, {
+                    targetScreen: nState.screen
+                });
             root.close();
         }
 
